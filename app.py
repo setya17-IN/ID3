@@ -27,26 +27,12 @@ y_pred = tree_clf.predict(x_test)
 
 st.title("🌳 Pohon Keputusan ID3 – Dataset Iris")
 
-tab1, tab2, tab3, tab4, tab5 = st.tabs(
-    ["Data", "Perbandingan Skenario", "Evaluasi Model", "Pohon Keputusan", "Prediksi Data Baru"]
-)
-
-# ---------------- TAB 1: DATA ----------------
-with tab1:
-    st.subheader("Dataset Iris")
-    st.write(f"Jumlah data: **{len(df)}** baris | Fitur: **4** (kolom Id tidak dipakai) | "
-             "Label: **Species**")
-    st.dataframe(df, use_container_width=True)
-    st.subheader("Jumlah Data per Spesies")
-    st.dataframe(df["Species"].value_counts().rename("Jumlah data"),
-                 use_container_width=True)
-    st.subheader("Statistik Deskriptif")
-    st.dataframe(df[FITUR].describe().round(2), use_container_width=True)
+tab_eval, tab_pred = st.tabs(["Evaluasi Model", "Prediksi Data Baru"])
 
 # ---------------- TAB 2: PERBANDINGAN SKENARIO ----------------
-with tab2:
+with tab_eval:
     st.subheader("Akurasi ID3 pada Tiap Skenario Train:Test")
-    st.dataframe(tabel, use_container_width=True, hide_index=True)
+    st.dataframe(tabel, width="stretch", hide_index=True)
     fig, ax = plt.subplots(figsize=(7, 3.8))
     ax.bar(tabel["Skenario"], tabel["Akurasi (%)"], color="seagreen")
     ax.set_ylim(0, 105)
@@ -60,7 +46,8 @@ with tab2:
             "(`criterion='entropy'`, `random_state=0`).")
 
 # ---------------- TAB 3: EVALUASI ----------------
-with tab3:
+with tab_eval:
+    st.divider()
     st.subheader("Evaluasi Model (Train:Test = 80:20)")
     st.metric("Akurasi Test", f"{accuracy_score(y_test, y_pred) * 100:.2f}%")
 
@@ -83,10 +70,11 @@ with tab3:
 
     st.subheader("Classification Report")
     laporan = classification_report(y_test, y_pred, zero_division=0, output_dict=True)
-    st.dataframe(pd.DataFrame(laporan).T.round(2), use_container_width=True)
+    st.dataframe(pd.DataFrame(laporan).T.round(2), width="stretch")
 
 # ---------------- TAB 4: POHON ----------------
-with tab4:
+with tab_eval:
+    st.divider()
     st.subheader("Visualisasi Decision Tree (criterion = entropy)")
     c1, c2, c3 = st.columns(3)
     c1.metric("Kedalaman pohon", tree_clf.get_depth())
@@ -109,7 +97,7 @@ with tab4:
     st.pyplot(fig4)
 
 # ---------------- TAB 5: PREDIKSI ----------------
-with tab5:
+with tab_pred:
     st.subheader("Prediksi Data Baru")
     st.write("Atur ukuran bunga, lalu lihat prediksi spesies dan jalur keputusannya.")
     kolom = st.columns(4)
@@ -120,7 +108,7 @@ with tab5:
     data_baru = pd.DataFrame([nilai])[FITUR]
     hasil = tree_clf.predict(data_baru.values)[0]
     st.success(f"Prediksi spesies: **{hasil}**")
-    st.dataframe(data_baru, use_container_width=True, hide_index=True)
+    st.dataframe(data_baru, width="stretch", hide_index=True)
 
     st.subheader("Jalur Keputusan")
     node_ids = tree_clf.decision_path(data_baru.values).indices
